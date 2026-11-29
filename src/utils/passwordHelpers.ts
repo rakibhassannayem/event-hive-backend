@@ -1,7 +1,7 @@
 import bcrypt from "bcryptjs";
 
 const hashedPassword = async (plainPassword: string) => {
-  await bcrypt.hash(plainPassword, 8);
+  return await bcrypt.hash(plainPassword, 8);
 };
 
 const compareHash = async (plainPassword: string, hashPassword: string) => {
