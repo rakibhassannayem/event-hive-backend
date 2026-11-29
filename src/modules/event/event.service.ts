@@ -64,8 +64,7 @@ const getSingleEvent = async (id: number) => {
     [id],
   );
 
-  const event = eventResult.rows[0]
-  ;
+  const event = eventResult.rows[0];
   if (!event) {
     throw new Error("Event not found.");
   }
@@ -82,4 +81,59 @@ const getSingleEvent = async (id: number) => {
   return { ...event, organizer };
 };
 
-export const eventService = { createEvent, getAllEvents, getSingleEvent };
+const updateEvent = async (id: number, payload: Partial<IEvent>) => {
+  const { title, description, category, date, location, total_seats, price } =
+    payload;
+
+  const result = await pool.query(
+    `
+      UPDATE events SET
+        title = COALESCE($1, title),
+        description = COALESCE($2, description),
+        category = COALESCE($3, category),
+        date = COALESCE($4, date),
+        location = COALESCE($5, location),
+        total_seats = COALESCE($6, total_seats),
+        available_seats = COALESCE($6, available_seats),
+        price = COALESCE($7, price),
+        updated_at = CURRENT_TIMESTAMP
+      WHERE id = $8 RETURNING *  
+    `,
+    [
+      title ?? null,
+      description ?? null,
+      category ?? null,
+      date ?? null,
+      location ?? null,
+      total_seats ?? null,
+      price ?? null,
+      id,
+    ],
+  );
+
+  if (result.rowCount == 0) {
+    throw new Error("Event not found");
+  }
+
+  return result.rows;
+};
+
+const deleteEvent = async (id: number) => {
+  const result = await pool.query(
+    `
+      DELETE FROM events
+      WHERE id = $1
+    `,
+    [id],
+  );
+
+  return null;
+};
+
+export const eventService = {
+  createEvent,
+  getAllEvents,
+  getSingleEvent,
+  updateEvent,
+  deleteEvent,
+};

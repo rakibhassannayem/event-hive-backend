@@ -62,4 +62,50 @@ const getSingleEvent: RequestHandler = async (req, res) => {
   }
 };
 
-export const eventController = { createEvent, getAllEvents, getSingleEvent };
+const updateEvent: RequestHandler = async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+
+    const result = await eventService.updateEvent(id, req.body);
+
+    res.status(200).json({
+      success: true,
+      message: "Event updated successfully",
+      data: result,
+    });
+  } catch (error: any) {
+    res.status(400).json({
+      success: false,
+      message: error?.message,
+      error: error,
+    });
+  }
+};
+
+const deleteEvent: RequestHandler = async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+
+    const result = await eventService.deleteEvent(id);
+
+    res.status(200).json({
+      success: true,
+      message: "Event deleted successfully",
+      data: result,
+    });
+  } catch (error: any) {
+    res.status(400).json({
+      success: false,
+      message: error?.message,
+      error: error,
+    });
+  }
+};
+
+export const eventController = {
+  createEvent,
+  getAllEvents,
+  getSingleEvent,
+  updateEvent,
+  deleteEvent,
+};
