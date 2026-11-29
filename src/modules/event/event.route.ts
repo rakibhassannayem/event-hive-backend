@@ -1,11 +1,21 @@
 import { Router } from "express";
 import { eventController } from "./event.controller";
+import { authMiddleware } from "../../middleware/auth";
 
 const eventRouter = Router();
 
-eventRouter.post("/", eventController.createEvent);
+eventRouter.post(
+  "/",
+  authMiddleware.verifyToken,
+  authMiddleware.authorizedRoles("organizer"),
+  eventController.createEvent,
+);
 
-eventRouter.get("/", eventController.getAllEvents);
+eventRouter.get(
+  "/",
+  authMiddleware.verifyToken,
+  eventController.getAllEvents,
+);
 
 eventRouter.get("/:id", eventController.getSingleEvent);
 

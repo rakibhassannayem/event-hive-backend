@@ -3,7 +3,12 @@ import { eventService } from "./event.service";
 
 const createEvent: RequestHandler = async (req, res) => {
   try {
-    const result = await eventService.createEvent(req.body);
+    const payload = {
+      ...req.body,
+      organizer_id: req.user?.id,
+    };
+
+    const result = await eventService.createEvent(payload);
 
     res.status(201).json({
       success: true,
