@@ -11,4 +11,16 @@ bookingRouter.post(
   bookingController.bookEvent,
 );
 
+bookingRouter.get(
+  "/",
+  authMiddleware.verifyToken,
+  bookingController.getUserBookings,
+);
+
+bookingRouter.patch(
+  "/:id/cancel",
+  authMiddleware.verifyToken,
+  bookingController.cancelBooking,
+);
+
 export default bookingRouter;
