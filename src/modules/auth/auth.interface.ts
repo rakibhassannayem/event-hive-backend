@@ -1,9 +1,9 @@
 export interface IUser {
-  id: number;
+  id?: number;
   name: string;
   email: string;
   password: string;
-  role: string;
-  created_at: Date;
-  updated_at: Date;
+  role?: 'attendee' | 'organizer';
+  created_at?: Date;
+  updated_at?: Date;
 }

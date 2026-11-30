@@ -111,7 +111,7 @@ const updateEvent = async (id: number, payload: Partial<IEvent>) => {
     ],
   );
 
-  if (result.rowCount == 0) {
+  if (result.rowCount === 0) {
     throw new Error("Event not found");
   }
 
@@ -126,6 +126,10 @@ const deleteEvent = async (id: number) => {
     `,
     [id],
   );
+
+  if (result.rowCount === 0) {
+    throw new Error("Event not found");
+  }
 
   return null;
 };
