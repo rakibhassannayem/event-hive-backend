@@ -74,28 +74,29 @@ const getUserBookings = async (userId: number) => {
     return [];
   }
 
-  // const bookingsWithEvent = bookings.map(async (booking) => {
-  //   const eventResult = await pool.query(
-  //     `
-  //     SELECT id, title, date, location FROM events
-  //     WHERE id = $1
-  //   `,
-  //     [booking.event_id],
-  //   );
+  const bookingsWithEvent = await Promise.all(
+    bookings.map(async (booking) => {
+      const eventResult = await pool.query(
+        `
+      SELECT id, title, date, location FROM events
+      WHERE id = $1
+    `,
+        [booking.event_id],
+      );
+      const event = eventResult.rows[0];
 
-  //   const event = eventResult.rows[0];
+      return {
+        id: booking.id,
+        event: event,
+        tickets_booked: booking.tickets_booked,
+        total_price: booking.total_price,
+        status: booking.status,
+        created_at: booking.created_at,
+      };
+    }),
+  );
 
-  //   return {
-  //     id: booking.id,
-  //     event: event,
-  //     tickets_booked: booking.tickets_booked,
-  //     total_price: booking.total_price,
-  //     status: booking.status,
-  //     created_at: booking.created_at,
-  //   };
-  // });
-
-  return bookings;
+  return bookingsWithEvent;
 };
 
 const cancelBooking = async (id: number, userId: number) => {
