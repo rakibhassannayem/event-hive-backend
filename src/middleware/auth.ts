@@ -3,10 +3,21 @@ import { jwtHelpers } from "../utils/jwtHelpers";
 import { JwtPayload } from "jsonwebtoken";
 
 const verifyToken: RequestHandler = async (req, res, next) => {
-  const token = req.headers.authorization;
+  const authorization = req.headers.authorization;
+
+  if (!authorization) {
+    return res.status(401).json({
+      success: false,
+      message: "missing token",
+    });
+  }
+
+  const token = authorization?.startsWith("Bearer ")
+    ? authorization.slice(7).trim()
+    : authorization?.trim();
 
   if (!token) {
-    res.status(401).json({
+    return res.status(401).json({
       success: false,
       message: "Unauthorized Access!",
     });
@@ -18,10 +29,10 @@ const verifyToken: RequestHandler = async (req, res, next) => {
     req.user = decoded as JwtPayload;
 
     next();
-  } catch (error: any) {
+  } catch {
     res.status(401).json({
       success: false,
-      message: error?.message,
+      message: "missing/invalid token",
     });
   }
 };
@@ -29,7 +40,10 @@ const verifyToken: RequestHandler = async (req, res, next) => {
 const authorizedRoles = (...roles: string[]) => {
   return (req: Request, res: Response, next: NextFunction) => {
     if (!req.user || !roles.includes(req.user.role)) {
-      throw new Error("Forbidden: You don't have access!");
+      return res.status(403).json({
+        success: false,
+        message: "caller is not an organizer",
+      });
     }
     next();
   };

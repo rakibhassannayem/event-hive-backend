@@ -22,6 +22,12 @@ const signup = async (payload: IUser) => {
 };
 
 const login = async (email: string, password: string) => {
+  if (!email || !password) {
+    const error = new Error("validation failure");
+    error.statusCode = 400;
+    throw error;
+  }
+
   const isUserExists = await pool.query(
     "SELECT * From users WHERE email = $1",
     [email],
@@ -30,7 +36,9 @@ const login = async (email: string, password: string) => {
   const user = isUserExists.rows[0];
 
   if (!user) {
-    throw new Error("invalid email or password");
+    const error = new Error("invalid email or password");
+    error.statusCode = 401;
+    throw error;
   }
 
   const matchPassword = await passwordHelpers.compareHash(
@@ -39,13 +47,13 @@ const login = async (email: string, password: string) => {
   );
 
   if (!matchPassword) {
-    throw new Error("invalid email or password");
+    const error = new Error("invalid email or password");
+    error.statusCode = 401;
+    throw error;
   }
 
   const jwtPayload = {
     id: user.id,
-    name: user.name,
-    email: user.email,
     role: user.role,
   };
 

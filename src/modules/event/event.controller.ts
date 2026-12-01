@@ -1,7 +1,7 @@
 import { RequestHandler } from "express";
 import { eventService } from "./event.service";
 
-const createEvent: RequestHandler = async (req, res) => {
+const createEvent: RequestHandler = async (req, res, next) => {
   try {
     const payload = {
       ...req.body,
@@ -15,16 +15,12 @@ const createEvent: RequestHandler = async (req, res) => {
       message: "Event created successfully",
       data: result,
     });
-  } catch (error: any) {
-    res.status(400).json({
-      success: false,
-      message: error?.message,
-      error: error,
-    });
+  } catch (error) {
+    next(error);
   }
 };
 
-const getAllEvents: RequestHandler = async (req, res) => {
+const getAllEvents: RequestHandler = async (req, res, next) => {
   try {
     const result = await eventService.getAllEvents();
 
@@ -33,16 +29,12 @@ const getAllEvents: RequestHandler = async (req, res) => {
       message: "Events retrieved successfully",
       data: result,
     });
-  } catch (error: any) {
-    res.status(400).json({
-      success: false,
-      message: error?.message,
-      error: error,
-    });
+  } catch (error) {
+    next(error);
   }
 };
 
-const getSingleEvent: RequestHandler = async (req, res) => {
+const getSingleEvent: RequestHandler = async (req, res, next) => {
   try {
     const id = Number(req.params.id);
 
@@ -53,52 +45,44 @@ const getSingleEvent: RequestHandler = async (req, res) => {
       message: "Event retrieved successfully",
       data: result,
     });
-  } catch (error: any) {
-    res.status(400).json({
-      success: false,
-      message: error?.message,
-      error: error,
-    });
+  } catch (error) {
+    next(error);
   }
 };
 
-const updateEvent: RequestHandler = async (req, res) => {
+const updateEvent: RequestHandler = async (req, res, next) => {
   try {
+    const userId = req.user?.id;
     const id = Number(req.params.id);
+    const role = req.user?.role
 
-    const result = await eventService.updateEvent(id, req.body);
+    const result = await eventService.updateEvent(userId, id, req.body);
 
     res.status(200).json({
       success: true,
       message: "Event updated successfully",
       data: result,
     });
-  } catch (error: any) {
-    res.status(400).json({
-      success: false,
-      message: error?.message,
-      error: error,
-    });
+  } catch (error) {
+    next(error);
   }
 };
 
-const deleteEvent: RequestHandler = async (req, res) => {
+const deleteEvent: RequestHandler = async (req, res, next) => {
   try {
+    const userId = req.user?.id;
+
     const id = Number(req.params.id);
 
-    const result = await eventService.deleteEvent(id);
+    const result = await eventService.deleteEvent(userId, id);
 
     res.status(200).json({
       success: true,
       message: "Event deleted successfully",
       data: result,
     });
-  } catch (error: any) {
-    res.status(400).json({
-      success: false,
-      message: error?.message,
-      error: error,
-    });
+  } catch (error) {
+    next(error);
   }
 };
 

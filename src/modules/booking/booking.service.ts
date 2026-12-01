@@ -1,4 +1,5 @@
 import { pool } from "../../config/db";
+import { createError } from "../../utils/createError";
 import { IBooking } from "./booking.interface";
 
 const bookEvent = async (attendeeId: number, payload: IBooking) => {
@@ -14,21 +15,22 @@ const bookEvent = async (attendeeId: number, payload: IBooking) => {
   const event = eventResult.rows[0];
 
   if (!event) {
-    throw new Error("404 Not Found");
+    throw createError(404, "Not Found");
   }
 
   if (event.organizer_id === attendeeId) {
-    throw new Error("403 Forbidden: Organizers cannot book their own events");
+    throw createError(403, "organizers cannot book their own events");
   }
 
   if (new Date(event.date) < new Date()) {
-    throw new Error(
-      "400 Bad Request: Cannot book tickets for an event that has already passed",
+    throw createError(
+      400,
+      "Cannot book tickets for an event that has already passed",
     );
   }
 
   if (event.available_seats < tickets_booked) {
-    throw new Error("400 Bad Request: Insufficient seats available");
+    throw createError(400, "Sold Out / Insufficient seats");
   }
 
   const totalPrice = event.price * tickets_booked;
@@ -111,15 +113,15 @@ const cancelBooking = async (id: number, userId: number) => {
   const booking = bookingResult.rows[0];
 
   if (!booking) {
-    throw new Error("404 Not Found: Booking Not Found");
+    throw createError(404, "booking not found");
   }
 
   if (booking.attendee_id !== userId) {
-    throw new Error("403 Forbidden: You cannot cancel other's bookings");
+    throw createError(403, "booking belongs to another user");
   }
 
   if (booking.status === "cancelled") {
-    throw new Error("409 Conflict: This booking is already cancelled");
+    throw createError(409, "already cancelled");
   }
 
   const eventResult = await pool.query(
@@ -132,9 +134,7 @@ const cancelBooking = async (id: number, userId: number) => {
   const event = eventResult.rows[0];
 
   if (new Date(event.date) < new Date()) {
-    throw new Error(
-      "400 Bad Request: a booking cannot be cancelled after the event has started",
-    );
+    throw createError(400, "invalid id / event already passed");
   }
 
   const updatedBookingResult = await pool.query(

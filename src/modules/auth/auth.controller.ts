@@ -1,7 +1,7 @@
 import { RequestHandler } from "express";
 import { authService } from "./auth.service";
 
-const signup: RequestHandler = async (req, res) => {
+const signup: RequestHandler = async (req, res, next) => {
   try {
     const result = await authService.signup(req.body);
 
@@ -10,16 +10,12 @@ const signup: RequestHandler = async (req, res) => {
       message: "User registered successfully",
       data: result,
     });
-  } catch (error: any) {
-    res.status(400).json({
-      success: false,
-      message: error?.message,
-      data: error,
-    });
+  } catch (error) {
+    next(error);
   }
 };
 
-const login: RequestHandler = async (req, res) => {
+const login: RequestHandler = async (req, res, next) => {
   try {
     const { email, password } = req.body;
 
@@ -31,11 +27,7 @@ const login: RequestHandler = async (req, res) => {
       data: result,
     });
   } catch (error: any) {
-    res.status(400).json({
-      success: false,
-      message: error?.message,
-      error: error,
-    });
+    next(error);
   }
 };
 

@@ -1,7 +1,7 @@
 import { RequestHandler } from "express";
 import { bookingService } from "./booking.service";
 
-const bookEvent: RequestHandler = async (req, res) => {
+const bookEvent: RequestHandler = async (req, res, next) => {
   try {
     const attendeeId = req.user?.id;
 
@@ -12,16 +12,12 @@ const bookEvent: RequestHandler = async (req, res) => {
       message: "Tickets booked successfully",
       data: result,
     });
-  } catch (error: any) {
-    res.status(400).json({
-      success: false,
-      message: error?.message,
-      error: error,
-    });
+  } catch (error) {
+    next(error);
   }
 };
 
-const getUserBookings: RequestHandler = async (req, res) => {
+const getUserBookings: RequestHandler = async (req, res, next) => {
   try {
     const userId = req.user?.id;
 
@@ -32,16 +28,12 @@ const getUserBookings: RequestHandler = async (req, res) => {
       message: "Bookings retrieved successfully",
       data: result,
     });
-  } catch (error: any) {
-    res.status(400).json({
-      success: false,
-      message: error?.message || "Failed to retrieve bookings",
-      data: error,
-    });
+  } catch (error) {
+    next(error);
   }
 };
 
-const cancelBooking: RequestHandler = async (req, res) => {
+const cancelBooking: RequestHandler = async (req, res, next) => {
   try {
     const id = Number(req.params.id);
     const userId = req.user?.id;
@@ -53,12 +45,8 @@ const cancelBooking: RequestHandler = async (req, res) => {
       message: "Booking cancelled successfully",
       data: result,
     });
-  } catch (error: any) {
-    res.status(400).json({
-      success: false,
-      message: error?.message || "Failed to cancel booking",
-      data: error,
-    });
+  } catch (error) {
+    next(error);
   }
 };
 
