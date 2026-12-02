@@ -4,7 +4,7 @@ EventHive is a REST API for event management and ticket booking. It is built wit
 
 ## Live Links
 
-- Live API: [live URL](https://example.com)
+- Live API: [live URL](https://event-hive-backend-a2.vercel.app)
 - Interview video: [interview video](https://drive.google.com/drive/folders/1a7nwTqjV0ZCwzTH_RKA0OcWOGA1ZatwN?usp=sharing)
 
 ## Features
@@ -40,6 +40,9 @@ npm run dev
 ```
 
 The server runs at `http://localhost:5000`.
+For production, run `npm run build` and then `npm start`.
+
+The API allows CORS requests from `http://localhost:3000`.
 
 ## Environment Variables
 
@@ -193,7 +196,7 @@ Requires a JWT.
 PATCH /bookings/:id/cancel
 ```
 
-Requires a JWT. Canceling a booking restores the canceled seats to the event.
+Requires a JWT. Organizers can book events, except their own. Passed or sold-out events cannot be booked. Canceling restores the canceled seats to the event and is not allowed after the event has passed.
 
 ## Project Structure
 
